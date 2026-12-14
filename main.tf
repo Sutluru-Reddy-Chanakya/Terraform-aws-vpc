@@ -124,8 +124,6 @@ resource "aws_eip" "nat" {
   )
 }
 
-
-
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public[0].id                # we are creating in us-east -1a AZ
@@ -174,4 +172,18 @@ resource "aws_route_table_association" "db" {
   count = length(var.db_subnet)
   subnet_id      = aws_subnet.db[count.index].id
   route_table_id = aws_route_table.db.id
+}
+
+
+resource "aws_db_subnet_group" "roboshop" {
+  name       = "${var.project}-${var.env}-db-subnet-group"
+  subnet_id      = aws_subnet.db[*].id
+
+  tags =  merge(
+          local.common_tags , {
+            Name= "${var.project}-${var.env}"
+          },
+          var.nat_gateway_tags
+  )
+ depends_on = [aws_internet_gateway.main]
 }
