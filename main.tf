@@ -176,14 +176,13 @@ resource "aws_route_table_association" "db" {
 
 
 resource "aws_db_subnet_group" "roboshop" {
-  name       = "${var.project}-${var.env}-db-subnet-group"
-  subnet_id      = aws_subnet.db[*].id
+  name       = "${var.project}-${var.env}"
+  subnet_ids = [aws_subnet.database[0].id,aws_subnet.database[1].id]
 
-  tags =  merge(
-          local.common_tags , {
-            Name= "${var.project}-${var.env}"
-          },
-          var.nat_gateway_tags
+  tags = merge(
+        local.common_tags,
+        {
+            Name = "${var.project}-${var.env}"
+        }
   )
- depends_on = [aws_internet_gateway.main]
 }
